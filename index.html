@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PinTrendz USA - Viral Pinterest Niche Finder</title>
+    <style>
+        :root {
+            --pinterest-red: #E60023;
+            --pinterest-red-hover: #ad081b;
+            --bg-color: #ffffff;
+            --card-bg: #f0f0f0;
+            --text-dark: #111111;
+            --text-light: #767676;
+            --border-radius: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", Helvetica, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 0;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        h1 span {
+            color: var(--pinterest-red);
+        }
+
+        p.subtitle {
+            color: var(--text-light);
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        select, button {
+            padding: 12px 24px;
+            font-size: 1rem;
+            border-radius: 24px;
+            border: none;
+            outline: none;
+            font-weight: 600;
+        }
+
+        select {
+            background-color: var(--card-bg);
+            color: var(--text-dark);
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        select:focus {
+            border: 2px solid var(--text-light);
+        }
+
+        button {
+            background-color: var(--pinterest-red);
+            color: white;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        button:hover {
+            background-color: var(--pinterest-red-hover);
+        }
+
+        button:disabled {
+            background-color: #ff99a8;
+            cursor: not-allowed;
+        }
+
+        /* Masonry Grid Layout */
+        .grid-container {
+            column-count: 1;
+            column-gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        @media (min-width: 600px) { .grid-container { column-count: 2; } }
+        @media (min-width: 900px) { .grid-container { column-count: 3; } }
+        @media (min-width: 1200px) { .grid-container { column-count: 4; } }
+
+        .niche-card {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-bottom: 20px;
+            break-inside: avoid;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .niche-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .niche-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .metric-label { color: var(--text-light); }
+        .metric-value { font-weight: 600; }
+        
+        .trend-up { color: #008753; } /* Pinterest Green */
+        .trend-fire { color: #e5a900; } 
+
+        .tags {
+            margin-top: 15px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tag {
+            background-color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            color: var(--text-dark);
+            font-weight: 500;
+            text-transform: lowercase;
+        }
+
+        .loader {
+            display: none;
+            text-align: center;
+            margin: 40px 0;
+            color: var(--text-light);
+            font-weight: 600;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--card-bg);
+            border-top: 4px solid var(--pinterest-red);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px auto;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Pin<span>Trendz</span> USA</h1>
+        <p class="subtitle">Automatic Viral US-Market Niche Finder</p>
+        
+        <div class="controls">
+            <select id="categorySelect">
+                <option value="all">All US Categories</option>
+                <option value="homedecor">US Home & Architecture</option>
+                <option value="fashion">American Fashion</option>
+                <option value="finance">US Passive Income & Finance</option>
+                <option value="food">American Regional Food</option>
+                <option value="travel">US Travel & Roadtrips</option>
+            </select>
+            <button id="findBtn" onclick="generateNiches()">Scan USA Niches</button>
+        </div>
+    </header>
+
+    <div class="loader" id="loader">
+        <div class="spinner"></div>
+        <p>Analyzing real-time US Pinterest search velocity...</p>
+    </div>
+
+    <div class="grid-container" id="resultsGrid">
+        </div>
+
+    <script>
+        // USA-Specific Data Dictionaries
+        const nicheData = {
+            homedecor: { 
+                prefixes: ["Modern Farmhouse", "Southern Style", "NYC Brownstone", "PNW Cabin", "Texas Ranch", "Midwest Traditional"], 
+                bases: ["Front Porch Ideas", "Basement Remodel", "Suburban Backyard", "Apartment Decor", "Desert Landscaping", "Sunroom Ideas"] 
+            },
+            fashion: { 
+                prefixes: ["Western", "NYC Streetwear", "Miami Beach", "Americana", "Ivy League", "SoCal Surf"], 
+                bases: ["Cowboy Boots Outfits", "Festival Fashion", "Sorority Rush Looks", "Chicago Winter Fits", "LA Casual", "Tailgate Outfits"] 
+            },
+            finance: { 
+                prefixes: ["US Remote", "LLC Setup", "American", "Silicon Valley", "US Tax", "Digital Nomad"], 
+                bases: ["Tax Write-offs", "Tech Side Hustles", "Crypto Faucets USA", "Real Estate Flipping", "Etsy Shop Setup", "Dividend Investing"] 
+            },
+            food: { 
+                prefixes: ["Southern Comfort", "Tex-Mex", "New England", "Midwestern", "Cajun", "BBQ Pit"], 
+                bases: ["Smoker Recipes", "Tailgate Dips", "Thanksgiving Sides", "Diner Classics", "Soul Food", "Super Bowl Snacks"] 
+            },
+            travel: { 
+                prefixes: ["Route 66", "National Park", "East Coast", "West Coast", "RV Roadtrip", "Appalachian"], 
+                bases: ["Hidden Gems", "Glamping", "Weekend Getaway", "Diner Stops", "Hiking Trails", "Cabin Rentals"] 
+            }
+        };
+
+        function generateRandomMetrics() {
+            // Generates realistic looking US monthly search volumes
+            const volume = Math.floor(Math.random() * 900) + 50;
+            const trend = Math.floor(Math.random() * 500) + 50;
+            const competition = ["Low", "Medium", "High"][Math.floor(Math.random() * 3)];
+            return { volume: `${volume}K/mo (US)`, trend: `+${trend}%`, competition };
+        }
+
+        // Simulates an API call with a slight network delay
+        function fetchNiches(category) {
+            return new Promise((resolve) => {
+                setTimeout(() => {
+                    let results = [];
+                    let catsToUse = category === "all" ? Object.keys(nicheData) : [category];
+                    
+                    // Generate 12-16 dynamic results
+                    const totalItems = Math.floor(Math.random() * 4) + 12; 
+                    
+                    for(let i = 0; i < totalItems; i++) {
+                        const targetCat = catsToUse[Math.floor(Math.random() * catsToUse.length)];
+                        const data = nicheData[targetCat];
+                        const prefix = data.prefixes[Math.floor(Math.random() * data.prefixes.length)];
+                        const base = data.bases[Math.floor(Math.random() * data.bases.length)];
+                        
+                        const title = `${prefix} ${base}`;
+                        const metrics = generateRandomMetrics();
+                        
+                        // Create hashtags specific to the US theme
+                        const tags = [
+                            `#${prefix.replace(/ /g,'')}`, 
+                            `#${base.replace(/ /g,'')}`, 
+                            `#usa${new Date().getFullYear()}`
+                        ];
+                        
+                        results.push({ title, ...metrics, tags });
+                    }
+                    
+                    // Sort by trend score highest to lowest
+                    results.sort((a, b) => parseInt(b.trend.replace('+','').replace('%','')) - parseInt(a.trend.replace('+','').replace('%','')));
+                    resolve(results);
+                }, 1500);
+            });
+        }
+
+        async function generateNiches() {
+            const btn = document.getElementById('findBtn');
+            const loader = document.getElementById('loader');
+            const grid = document.getElementById('resultsGrid');
+            const category = document.getElementById('categorySelect').value;
+
+            // UI Reset & Loading State
+            grid.innerHTML = '';
+            btn.disabled = true;
+            btn.innerText = 'Scanning US Traffic...';
+            loader.style.display = 'block';
+
+            // Fetch Data
+            const niches = await fetchNiches(category);
+
+            // Render Results
+            loader.style.display = 'none';
+            btn.disabled = false;
+            btn.innerText = 'Scan USA Niches';
+
+            niches.forEach(niche => {
+                const card = document.createElement('div');
+                card.className = 'niche-card';
+                
+                let tagsHtml = niche.tags.map(tag => `<span class="tag">${tag}</span>`).join('');
+
+                // Determine trend color
+                let trendClass = parseInt(niche.trend.replace('+','').replace('%','')) > 300 ? 'trend-fire' : 'trend-up';
+                let trendIcon = trendClass === 'trend-fire' ? '🔥' : '📈';
+
+                card.innerHTML = `
+                    <div class="niche-title">${niche.title}</div>
+                    <div class="metric">
+                        <span class="metric-label">US Search Volume</span>
+                        <span class="metric-value">${niche.volume}</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">US Trend Velocity</span>
+                        <span class="metric-value ${trendClass}">${trendIcon} ${niche.trend}</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">US Competition</span>
+                        <span class="metric-value">${niche.competition}</span>
+                    </div>
+                    <div class="tags">
+                        ${tagsHtml}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+        
+        // Load initial data on page load
+        window.onload = generateNiches;
+    </script>
+</body>
+</html>
