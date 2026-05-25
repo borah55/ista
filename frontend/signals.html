@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8" />
+<title>Signals — ISTA</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-app text-app min-h-screen">
+<div id="nav"></div>
+
+<main class="max-w-7xl mx-auto p-4 sm:p-6 space-y-6">
+  <div class="flex items-center justify-between flex-wrap gap-3">
+    <h1 class="text-xl font-bold">Signal Stream</h1>
+    <div class="flex items-center gap-2">
+      <select id="filterStatus" class="input w-36">
+        <option value="">All status</option>
+        <option value="active">Active</option>
+        <option value="tp1_hit">TP1 hit</option>
+        <option value="tp2_hit">TP2 hit</option>
+        <option value="tp3_hit">TP3 hit</option>
+        <option value="sl_hit">SL hit</option>
+        <option value="rejected">Rejected</option>
+      </select>
+      <select id="filterSide" class="input w-28">
+        <option value="">Both</option>
+        <option value="BUY">BUY</option>
+        <option value="SELL">SELL</option>
+      </select>
+      <button id="refreshBtn" class="btn-secondary text-sm">Refresh</button>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <section class="grid grid-cols-2 md:grid-cols-5 gap-3" id="statsBar"></section>
+
+  <!-- Signals grid -->
+  <section id="signalsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+    <div class="text-muted text-sm">Loading...</div>
+  </section>
+</main>
+
+<script src="/js/api.js"></script>
+<script src="/js/layout.js"></script>
+<script src="/js/signals.js"></script>
+</body>
+</html>
