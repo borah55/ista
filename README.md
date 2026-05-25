@@ -1,232 +1,168 @@
-# ISTA — AI Crypto Signal Generator Robot
+# ISTA - AI Crypto Signal Generator (Browser-Only)
 
-> Institutional-grade AI crypto signal platform built on Smart Money Concept (SMC) strategy, multi-timeframe confirmation, and real-time Binance + Yahoo Finance data. Designed to **only** generate high-probability trades and to actively avoid sideways or low-volume markets.
+> **Pure HTML / CSS / JavaScript.** No backend, no server, no database. Just open `index.html` in any modern browser and you've got a complete institutional-grade crypto signal robot powered by Smart Money Concept analysis and live Binance data.
 
-![status](https://img.shields.io/badge/status-MVP-green)
-![stack](https://img.shields.io/badge/stack-Node.js%20%7C%20Express%20%7C%20MySQL%20%7C%20Tailwind-blue)
-![hosting](https://img.shields.io/badge/hosting-cPanel%20%2F%20VPS-orange)
-
----
-
-## Highlights
-
-- **Smart Money Concept analyzer** — Order Blocks, Fair Value Gaps, BOS, CHoCH, Liquidity Sweeps, Supply/Demand zones, Market Structure (HH/HL/LH/LL), Volume confirmation, Candle patterns.
-- **Multi-timeframe confirmation** — scalp (`1m/5m/15m`), intraday (`15m/1h/4h`), swing (`1h/4h/1d`).
-- **Market condition filter** — explicitly emits a **"NO TRADE ZONE — Market Moving Sideways"** banner when ADX is weak / Choppiness Index high; also filters HIGH_VOLATILITY and LOW_VOLUME states.
-- **AI signal scoring** — combines SMC events, technicals (RSI / MACD / EMA / ATR / ADX), volume, and structure into a 0–100 confidence score with HTF agreement weighting.
-- **Auto-generated entry / SL / TP1-3 / RR** — protective swing-based stop, ATR sizing, three TP layers.
-- **Live engine** — periodic scanner + signal tracker that updates SL/TP outcomes from live Binance prices.
-- **Telegram + WebSocket + Browser notifications** — real-time signal broadcast.
-- **Walk-forward backtester** — runs the same engine over historical candles with deterministic simulation.
-- **Trade journal**, **Admin panel**, **JWT auth**, **rate limiting**, **CSP / Helmet** baked in.
-- **TradingView chart widget** + dark/light themes + mobile responsive UI.
+![status](https://img.shields.io/badge/status-ready-green)
+![stack](https://img.shields.io/badge/stack-HTML%20%7C%20CSS%20%7C%20JS-blue)
+![deps](https://img.shields.io/badge/deps-zero%20npm-orange)
+![storage](https://img.shields.io/badge/storage-localStorage-purple)
 
 ---
 
-## Project structure
+## What's inside
+
+- **Smart Money Concept analyzer** - Order Blocks, Fair Value Gaps, BOS, CHoCH, Liquidity Sweeps, Supply/Demand zones, Market Structure (HH/HL/LH/LL), candle patterns, volume confirmation
+- **Multi-timeframe AI signal engine** - scalp / intraday / swing profiles with HTF-weighted confluence and fake-breakout filtering
+- **Market condition gate** - detects HIGH_VOLATILITY, SIDEWAYS, LOW_VOLUME and explicitly shows **NO TRADE ZONE - Market Moving Sideways**
+- **Auto-generated entry / SL / TP1-3 / RR / Confidence / Strength** for every signal
+- **Walk-forward backtester** - replays the same scoring engine over historical Binance candles
+- **Live Binance data** - klines, ticker, volume spikes, whale tracker, top movers, market heatmap
+- **Fear & Greed Index** + **BTC/ETH dominance**
+- **TradingView chart widget** with multi-timeframe selector
+- **Trade journal** with manual P&L tracking
+- **Optional Telegram broadcast** (browser-direct, your token stays in your localStorage)
+- **Browser notifications** + sound alerts
+- **Dark / light themes**, mobile responsive
+- **Export / import JSON backup** of everything
+- **Zero install** - no npm, no build step, no Docker
+
+---
+
+## Run it
+
+### Option 1 - just open the file
+
+Double-click `index.html`. Done.
+
+> Most features work, but Binance and Telegram requests may be blocked by some browsers when opening as a `file://` URL. If you see CORS errors, use Option 2 instead.
+
+### Option 2 - any tiny static server
+
+Pick whichever you have:
+
+```bash
+# Python (no install)
+python3 -m http.server 8080
+
+# Node (npx)
+npx serve .
+npx http-server -p 8080
+
+# PHP
+php -S 127.0.0.1:8080
+```
+
+Then open `http://localhost:8080`.
+
+### Option 3 - upload to any host
+
+Drop the whole folder onto:
+- GitHub Pages, Netlify, Vercel, Cloudflare Pages
+- Any cPanel `public_html/`
+- Any S3 bucket with static hosting
+
+That's it. No backend to deploy.
+
+---
+
+## File structure
 
 ```
 ista/
-├── backend/
-│   ├── analysis/          # Indicators, SMC, market condition, scorer, signal engine
-│   ├── config/            # config.js + MySQL pool
-│   ├── database/          # schema.sql, init.js, models.js
-│   ├── engine/            # periodic engine runner + backtester
-│   ├── middleware/        # auth, validation, rate limit
-│   ├── routes/            # auth, signals, market, admin, journal, backtest
-│   ├── services/          # binance, yahoo, telegram, fear-greed, dominance
-│   ├── utils/             # logger
-│   ├── server.js          # Express entrypoint
-│   └── wsBroadcaster.js   # WebSocket fan-out
-├── frontend/
-│   ├── css/styles.css
-│   ├── js/                # api, layout, dashboard, signals
-│   ├── index.html         # Dashboard
-│   ├── login.html
-│   ├── signals.html
-│   ├── analytics.html
-│   ├── admin.html
-│   ├── backtest.html
-│   └── journal.html
-├── app.js                 # cPanel Passenger entry shim
-├── .htaccess              # Apache hardening + optional reverse-proxy
-├── .env.example           # All configurable settings
-├── package.json
-└── README.md
+|-- index.html             # Single-page app, all tabs in one file
+|-- css/
+|   `-- styles.css         # Tailwind + custom theme tokens
+`-- js/
+    |-- indicators.js      # RSI, MACD, EMA, ATR, ADX, Bollinger, swing points
+    |-- smc.js             # Smart Money Concept analyzer
+    |-- market.js          # Market condition + NO TRADE ZONE detector
+    |-- scorer.js          # Single-timeframe AI scorer
+    |-- engine.js          # Multi-timeframe engine + periodic scanner
+    |-- backtest.js        # Walk-forward backtester
+    |-- api.js             # Binance + Fear&Greed + Dominance + Telegram
+    |-- storage.js         # localStorage-backed signals/journal/settings
+    `-- app.js             # UI controller, tab logic, event wiring
 ```
 
 ---
 
-## Quick start (local development)
+## How the signal engine works
 
-Requires **Node.js 18+** and **MySQL 5.7+** (or MariaDB 10.3+).
+```
+For each timeframe (entry, mid, HTF):
+   |
+   v
+   Binance klines  --->  scoreTimeframe()
+                            |
+                            +-- indicators (RSI/MACD/EMA/ATR/ADX/Bollinger)
+                            +-- SMC analysis (BOS/CHoCH/OB/FVG/Sweeps)
+                            +-- market condition (sideways/HV/low-vol gate)
+                            v
+                          { side, score 0-100, factors[] }
 
-```bash
-git clone <your-fork>
-cd ista
-cp .env.example .env
-# edit .env with your DB credentials, JWT_SECRET, Telegram, etc.
-npm install
-npm run init-db -- admin@example.com SuperSecret123!
-npm start
+Multi-TF blend:  entry 30% + mid 30% + HTF 40%
+                       |
+                       v
+   Fake-breakout / counter-trend rejection (if entry side disagrees with HTF trend)
+                       |
+                       v
+   Build entry, ATR-based SL, TP1/TP2/TP3, RR
+                       |
+                       v
+   if confidence >= MIN and RR >= MIN:
+        save -> notify -> sound -> Telegram (optional)
+                       |
+                       v
+   Tracker watches live price every 30 s
+        -> updates status: tp1_hit / tp2_hit / tp3_hit / sl_hit
 ```
 
-Then open http://localhost:3000.
+The market condition detector explicitly returns
 
-The signal engine starts automatically 5 seconds after the server boots and scans every minute (configurable via `ENGINE_INTERVAL_MS`).
+> **NO TRADE ZONE - Market Moving Sideways**
+
+when the Choppiness Index is high (>= 61.8) or volume falls below 60% of its 20-period average, no matter what the SMC signals are saying.
 
 ---
 
-## Deployment to cPanel / shared hosting
+## Tabs
 
-ISTA is designed to run on cPanel via the built-in **Setup Node.js App**:
-
-1. **Create a MySQL database** in cPanel (`MySQL® Databases`).
-   - Note the DB name, username, password.
-2. **Upload** the repository contents to a directory inside your home (e.g. `~/ista-app`).
-3. **Setup Node.js App**:
-   - Node.js version: `18.x` or newer
-   - Application root: `~/ista-app`
-   - Application URL: e.g. `signals.your-domain.com`
-   - Application startup file: `app.js`
-   - Click **Create**.
-4. In the same Node.js App page, click **Run NPM Install**.
-5. Add environment variables (or click **Edit** → **Environment variables** → import from `.env.example`):
-   - `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`
-   - `JWT_SECRET`, `SESSION_SECRET` (long random strings)
-   - `BINANCE_API_BASE` (default OK)
-   - `TELEGRAM_*` if you want auto-broadcast
-6. Open the cPanel terminal and run:
-   ```bash
-   cd ~/ista-app
-   node backend/database/init.js admin@yourdomain.com YourStrongPass123!
-   ```
-   This creates the schema and seeds an admin user.
-7. Click **Restart** in the Node.js App page.
-
-The app will be reachable at the URL you configured. The `/api/health` endpoint reports DB and engine status.
-
-> **Note:** Some cPanel installations don't proxy WebSocket upgrades by default. If `/ws` doesn't connect, contact your host or run on a VPS.
+- **Dashboard** - live engine controls, TradingView chart, active signals, top movers, volume spikes, whale trades, heatmap, Fear & Greed, BTC dominance
+- **Analyze** - run the multi-timeframe engine on demand for any pair, profile, confidence and RR threshold
+- **Signals** - full signal history with filters, win/loss stats, copy-to-clipboard, push to journal
+- **Backtest** - walk-forward backtest of the engine over historical candles, with per-trade table and saved history
+- **Journal** - manual trade log with auto P&L from entry / exit
+- **Settings** - tracked pairs, profile, thresholds, notifications, Telegram, export/import JSON, reset
 
 ---
 
-## Configuration knobs (.env)
+## Telegram (optional)
 
-| Variable | Default | Purpose |
-|---|---|---|
-| `PORT` | `3000` | HTTP port |
-| `JWT_SECRET` | _(required)_ | JWT signing secret |
-| `DB_*` | – | MySQL connection |
-| `BINANCE_API_BASE` | `https://api.binance.com` | Public API base |
-| `BINANCE_API_KEY` / `_SECRET` | – | Optional, raises rate limits |
-| `YAHOO_FINANCE_BASE` | `https://query1.finance.yahoo.com` | – |
-| `FEAR_GREED_API` | `https://api.alternative.me/fng/` | – |
-| `TELEGRAM_BOT_TOKEN` / `_CHANNEL_ID` / `_ENABLED` | – | Telegram broadcast |
-| `ENGINE_INTERVAL_MS` | `60000` | Scanner cycle |
-| `ENGINE_PAIRS` | top 10 USDT | Comma-separated symbols |
-| `ENGINE_MIN_CONFIDENCE` | `70` | Minimum signal score |
-| `DEFAULT_RR_MIN` | `2` | Minimum risk-reward |
+If you want signals broadcast to a Telegram chat or channel:
 
-All of the engine settings can also be edited live from the **Admin** panel.
+1. Talk to [@BotFather](https://t.me/BotFather), `/newbot`, save the token
+2. Add the bot to your channel as **administrator**
+3. Send a message in the channel, then visit `https://api.telegram.org/bot<TOKEN>/getUpdates` and copy the `chat.id` (negative number for channels)
+4. Open Settings tab in ISTA, paste both, tick "Enable Telegram broadcast", click **Save** and **Send test message**
+
+> Heads up: with no backend, the bot token lives in your browser's localStorage. Fine for personal use. Don't share your machine.
 
 ---
 
-## API surface
+## Privacy
 
-**Public**
-- `GET /api/health`
-- `GET /api/market/ticker?symbol=BTCUSDT`
-- `GET /api/market/klines?symbol=BTCUSDT&interval=1h&limit=200`
-- `GET /api/market/movers?limit=10`
-- `GET /api/market/volume-spikes?interval=15m`
-- `GET /api/market/whales?symbol=BTCUSDT&threshold=250000`
-- `GET /api/market/macro` — Yahoo macro snapshot
-- `GET /api/market/fear-greed`
-- `GET /api/market/dominance`
-- `GET /api/market/heatmap`
-- `GET /api/signals/active|recent|symbol/:s`
-- `POST /api/signals/analyze` — on-demand analysis
-- `GET /api/signals/:id`
-- `GET /api/signals/stats/summary?days=30`
+Everything is local:
+- Signals, journal, settings, backtests -> your browser's localStorage
+- Binance / CoinGecko / alternative.me -> direct browser fetch
+- Telegram (if enabled) -> direct browser fetch to api.telegram.org
 
-**Auth**
-- `POST /api/auth/register`
-- `POST /api/auth/login`
-- `GET /api/auth/me`
-- `PUT /api/auth/me` — preferences (theme, notifications, telegram chat id)
-
-**Authenticated**
-- `GET|POST|PUT|DELETE /api/journal`
-- `POST /api/backtest/run`
-- `GET /api/backtest/history`
-- `GET /api/backtest/:id`
-
-**Admin only**
-- `GET|PUT /api/admin/settings`
-- `GET /api/admin/users`, `PUT /api/admin/users/:id/role`, `PUT /api/admin/users/:id/status`
-- `GET|POST /api/admin/pairs`, `PUT /api/admin/pairs/:symbol/toggle`, `DELETE /api/admin/pairs/:symbol`
-- `GET /api/admin/engine/status`, `POST /api/admin/engine/run|start|stop`
-- `POST /api/signals/:id/approve|reject`
-
-**WebSocket**
-- `wss://your-host/ws` — emits `welcome`, `signal`, `signal_update` messages.
-
----
-
-## How the signal engine works (high level)
-
-```
-Binance klines (3 timeframes)
-        ▼
-   scoreTimeframe()  ─── indicators (RSI/MACD/EMA/ATR/ADX)
-        │             ─── SMC analysis (BOS/CHoCH/OB/FVG/Sweeps)
-        │             ─── market condition (sideways/HV/low-vol filter)
-        ▼
-  multi-TF blend (entry 30% + mid 30% + HTF 40%)
-        │
-        ▼
-  fake-breakout / counter-trend rejection
-        │
-        ▼
-  entry + ATR-based SL + TP1/TP2/TP3 + RR
-        │
-        ▼
-  if confidence >= MIN and RR >= MIN_RR
-        ▼
-  persist → WebSocket broadcast → Telegram (optional)
-        │
-        ▼
-  signal tracker watches live price
-  → updates status: tp1_hit / tp2_hit / tp3_hit / sl_hit
-```
-
-The market condition detector classifies the **highest** timeframe and explicitly returns
-
-```
-NO TRADE ZONE – Market Moving Sideways
-```
-
-when the choppiness index is high (≥ 61.8) or volume falls below 60% of the 20-period average.
-
----
-
-## Security
-
-- JWT with HS256, 7-day default expiry, bearer token via `Authorization: Bearer <token>`.
-- bcrypt password hashing (10 rounds default).
-- Helmet with strict CSP (script/style/connect/frame allow-lists).
-- Rate limiters: `120 req/min` general, `10 req / 15 min` for auth, `20 req/min` for backtest/analyze.
-- Input validation on all symbol/interval/profile parameters.
-- API request logging table available (`api_request_log`) if you wire it up.
+No analytics, no tracking, no third-party scripts other than Tailwind CDN and the TradingView widget.
 
 ---
 
 ## Disclaimer
 
-ISTA is provided **for educational and research purposes only**.
-It does not constitute financial advice and is **not** a substitute for your own analysis and risk management.
-Past performance and backtest results do not guarantee future results.
-Cryptocurrency trading involves substantial risk of loss.
+ISTA is provided **for educational and research purposes only**. It does not constitute financial advice. Cryptocurrency trading involves substantial risk of loss. Always do your own research and never trade money you cannot afford to lose. Backtest results do not guarantee future performance.
 
 ---
 
