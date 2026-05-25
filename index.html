@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8" />
+<title>ISTA - AI Crypto Signal Generator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#0b0e14" />
+<meta name="description" content="Browser-only AI crypto signal bot using Smart Money Concept and live Binance data. Pure HTML/CSS/JS - no backend required." />
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="bg-app text-app min-h-screen">
+
+<!-- Top Nav -->
+<nav class="bg-card border-b border-app sticky top-0 z-40">
+  <div class="max-w-7xl mx-auto px-3 sm:px-6">
+    <div class="flex items-center justify-between h-14 gap-3">
+      <div class="flex items-center gap-2">
+        <span class="text-xl font-bold">ISTA</span>
+        <span class="tag tag-info">AI Signal Bot</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="hidden sm:flex items-center gap-2 text-xs text-muted">
+          <span id="engineDot" class="live-dot off"></span>
+          <span id="engineStatus">engine off</span>
+        </span>
+        <button id="themeToggle" class="btn btn-secondary text-xs" title="Toggle theme">
+          <span id="themeIcon">&#9788;</span>
+        </button>
+      </div>
+    </div>
+    <!-- Tabs -->
+    <div class="flex items-center gap-1 overflow-x-auto scrollbar pb-1">
+      <button class="tab-btn active" data-tab="dashboard">Dashboard</button>
+      <button class="tab-btn" data-tab="analyze">Analyze</button>
+      <button class="tab-btn" data-tab="signals">Signals</button>
+      <button class="tab-btn" data-tab="backtest">Backtest</button>
+      <button class="tab-btn" data-tab="journal">Journal</button>
+      <button class="tab-btn" data-tab="settings">Settings</button>
+    </div>
+  </div>
+</nav>
+
+<main class="max-w-7xl mx-auto p-3 sm:p-6 space-y-6">
+
+<!-- ====================== DASHBOARD ====================== -->
+<section id="tab-dashboard" class="tab-pane active space-y-6">
+
+  <div id="summaryStrip" class="grid grid-cols-2 md:grid-cols-4 gap-3"></div>
+
+  <div class="card p-4 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+    <div>
+      <h1 class="text-xl sm:text-2xl font-bold">AI Smart Money Concept Engine</h1>
+      <p class="text-sm text-muted mt-1">Multi-timeframe institutional analysis. Auto-filtered for sideways and low-volume conditions.</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <button id="engineToggle" class="btn btn-primary text-sm">Start Engine</button>
+      <button id="scanOnceBtn" class="btn btn-secondary text-sm">Scan Now</button>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+    <div class="lg:col-span-2 card p-2">
+      <div class="px-3 py-2 flex items-center justify-between flex-wrap gap-2">
+        <div class="flex items-center gap-2">
+          <span class="font-semibold" id="chartSymbolLabel">BTCUSDT</span>
+          <span class="tag tag-info" id="chartTfLabel">1H</span>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <select id="chartSymbol" class="input text-xs" style="width: 110px;"></select>
+          <button data-tf="15"  class="tf-btn btn btn-secondary text-xs">15m</button>
+          <button data-tf="60"  class="tf-btn btn btn-secondary text-xs">1H</button>
+          <button data-tf="240" class="tf-btn btn btn-secondary text-xs">4H</button>
+          <button data-tf="D"   class="tf-btn btn btn-secondary text-xs">1D</button>
+        </div>
+      </div>
+      <div id="tvchart" style="height: 460px;"></div>
+    </div>
+
+    <div class="space-y-4">
+      <div class="card p-4">
+        <h3 class="font-semibold mb-2">Market Mood</h3>
+        <div id="fearGreedBox" class="text-sm text-muted">Loading...</div>
+      </div>
+      <div class="card p-4">
+        <h3 class="font-semibold mb-2">BTC / ETH Dominance</h3>
+        <div id="dominanceBox" class="text-sm text-muted">Loading...</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card p-4">
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="font-semibold">Active Signals</h2>
+      <span class="text-xs text-muted" id="activeCount">0</span>
+    </div>
+    <div id="activeSignalsList" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+      <div class="text-muted text-sm">Engine has not generated any signals yet.</div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="card p-4">
+      <h3 class="font-semibold mb-2">Top Gainers (24h)</h3>
+      <div id="gainersBox" class="text-sm scrollbar overflow-auto" style="max-height: 320px;">Loading...</div>
+    </div>
+    <div class="card p-4">
+      <h3 class="font-semibold mb-2">Top Losers (24h)</h3>
+      <div id="losersBox" class="text-sm scrollbar overflow-auto" style="max-height: 320px;">Loading...</div>
+    </div>
+    <div class="card p-4">
+      <h3 class="font-semibold mb-2">Volume Leaders</h3>
+      <div id="volumeBox" class="text-sm scrollbar overflow-auto" style="max-height: 320px;">Loading...</div>
+    </div>
+  </div>
+
+  <div class="card p-4">
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="font-semibold">Market Heatmap</h2>
+      <span class="text-xs text-muted">Top USDT pairs by 24h volume</span>
+    </div>
+    <div id="heatmap" class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-1"></div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="card p-4">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="font-semibold">Whale Trades (BTC)</h3>
+        <span class="text-xs text-muted">&ge; $250k</span>
+      </div>
+      <div id="whalesBox" class="text-sm scrollbar overflow-auto" style="max-height: 320px;">Loading...</div>
+    </div>
+    <div class="card p-4">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="font-semibold">Volume Spike Scanner</h3>
+        <span class="text-xs text-muted">15m, &ge; 2.5x avg</span>
+      </div>
+      <div id="spikesBox" class="text-sm scrollbar overflow-auto" style="max-height: 320px;">Loading...</div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== ANALYZE ====================== -->
+<section id="tab-analyze" class="tab-pane space-y-4">
+  <div class="card p-4 sm:p-5">
+    <h2 class="text-xl font-bold mb-2">On-Demand AI Analysis</h2>
+    <p class="text-sm text-muted mb-4">Run the full SMC + multi-timeframe engine on any Binance pair to see entry, SL, TPs, RR, confluence factors and the market condition gate.</p>
+    <form id="analyzeForm" class="grid grid-cols-2 md:grid-cols-5 gap-2 items-end">
+      <div>
+        <label class="text-xs text-muted">Symbol</label>
+        <input name="symbol" class="input" value="BTCUSDT" required />
+      </div>
+      <div>
+        <label class="text-xs text-muted">Profile</label>
+        <select name="profile" class="input">
+          <option value="scalp">Scalp (1m/5m/15m)</option>
+          <option value="intraday" selected>Intraday (15m/1h/4h)</option>
+          <option value="swing">Swing (1h/4h/1d)</option>
+        </select>
+      </div>
+      <div>
+        <label class="text-xs text-muted">Min Confidence</label>
+        <input name="minConfidence" type="number" min="40" max="95" value="70" class="input" />
+      </div>
+      <div>
+        <label class="text-xs text-muted">Min RR</label>
+        <input name="minRR" type="number" min="1" max="10" step="0.1" value="1.5" class="input" />
+      </div>
+      <button class="btn btn-primary" type="submit">Analyze</button>
+    </form>
+  </div>
+
+  <div id="analyzeResult" class="space-y-4"></div>
+</section>
+
+<!-- ====================== SIGNALS ====================== -->
+<section id="tab-signals" class="tab-pane space-y-4">
+  <div class="flex items-center justify-between flex-wrap gap-2">
+    <h1 class="text-xl font-bold">Signal History</h1>
+    <div class="flex items-center gap-2">
+      <select id="sigFilterStatus" class="input w-36 text-xs">
+        <option value="">All status</option>
+        <option value="active">Active</option>
+        <option value="tp1_hit">TP1 hit</option>
+        <option value="tp2_hit">TP2 hit</option>
+        <option value="tp3_hit">TP3 hit</option>
+        <option value="sl_hit">SL hit</option>
+      </select>
+      <select id="sigFilterSide" class="input w-24 text-xs">
+        <option value="">Both</option>
+        <option value="BUY">BUY</option>
+        <option value="SELL">SELL</option>
+      </select>
+      <button id="clearSignalsBtn" class="btn btn-danger text-xs">Clear All</button>
+    </div>
+  </div>
+
+  <div id="sigStats" class="grid grid-cols-2 md:grid-cols-5 gap-3"></div>
+
+  <div id="signalsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+    <div class="text-muted text-sm">No signals yet.</div>
+  </div>
+</section>
+
+<!-- ====================== BACKTEST ====================== -->
+<section id="tab-backtest" class="tab-pane space-y-4">
+  <div class="card p-4 sm:p-5">
+    <h2 class="text-xl font-bold mb-2">Strategy Backtest</h2>
+    <p class="text-sm text-muted mb-4">Walk-forward backtest of the same scoring engine over historical Binance candles. All compute happens in your browser.</p>
+    <form id="btForm" class="grid grid-cols-2 md:grid-cols-6 gap-2 items-end">
+      <div><label class="text-xs text-muted">Symbol</label><input name="symbol" class="input" value="BTCUSDT" required /></div>
+      <div>
+        <label class="text-xs text-muted">Interval</label>
+        <select name="interval" class="input">
+          <option>15m</option><option>1h</option><option selected>4h</option><option>1d</option>
+        </select>
+      </div>
+      <div><label class="text-xs text-muted">Candles</label><input name="limit" type="number" min="200" max="1500" value="1000" class="input" /></div>
+      <div><label class="text-xs text-muted">Min conf</label><input name="minConfidence" type="number" min="40" max="95" value="70" class="input" /></div>
+      <div><label class="text-xs text-muted">Min RR</label><input name="minRR" type="number" min="1" max="10" step="0.1" value="1.5" class="input" /></div>
+      <button class="btn btn-primary" type="submit">Run</button>
+    </form>
+    <div id="btProgress" class="hidden mt-3">
+      <div class="text-xs text-muted mb-1">Backtesting...</div>
+      <div class="bar"><div id="btBar" class="bar-fill" style="background: var(--accent); width: 0%"></div></div>
+    </div>
+  </div>
+
+  <div id="btResults" class="space-y-4 hidden">
+    <div class="card p-4">
+      <h3 class="font-semibold mb-2">Summary</h3>
+      <div id="btSummary" class="grid grid-cols-2 md:grid-cols-6 gap-3"></div>
+    </div>
+    <div class="card p-4">
+      <h3 class="font-semibold mb-2">Trades</h3>
+      <div id="btTrades" class="table-wrap text-xs scrollbar overflow-auto" style="max-height: 480px;"></div>
+    </div>
+  </div>
+
+  <div class="card p-4">
+    <h3 class="font-semibold mb-3">Saved backtests</h3>
+    <div id="btHistory" class="text-sm">No saved runs yet.</div>
+  </div>
+</section>
+
+<!-- ====================== JOURNAL ====================== -->
+<section id="tab-journal" class="tab-pane space-y-4">
+  <div class="card p-4 sm:p-5">
+    <h2 class="text-xl font-bold mb-3">Trade Journal</h2>
+    <form id="journalForm" class="grid grid-cols-2 md:grid-cols-7 gap-2 items-end">
+      <input name="symbol" placeholder="Symbol" class="input" required />
+      <select name="side" class="input"><option>BUY</option><option>SELL</option></select>
+      <input name="entry_price" type="number" step="any" placeholder="Entry" class="input" required />
+      <input name="stop_loss"  type="number" step="any" placeholder="SL" class="input" />
+      <input name="take_profit" type="number" step="any" placeholder="TP" class="input" />
+      <input name="size" type="number" step="any" placeholder="Size" class="input" />
+      <button class="btn btn-primary">Add</button>
+    </form>
+    <input name="notes" id="journalNotes" placeholder="Notes (optional)" class="input mt-2" />
+  </div>
+  <div class="card p-4">
+    <div id="journalTable" class="table-wrap text-sm">No trades yet.</div>
+  </div>
+</section>
+
+<!-- ====================== SETTINGS ====================== -->
+<section id="tab-settings" class="tab-pane space-y-4">
+  <div class="card p-4 sm:p-5">
+    <h2 class="text-xl font-bold mb-2">Engine settings</h2>
+    <form id="settingsForm" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div>
+        <label class="text-xs text-muted">Tracked pairs (comma separated)</label>
+        <textarea name="pairs" rows="2" class="input"></textarea>
+      </div>
+      <div>
+        <label class="text-xs text-muted">Profile</label>
+        <select name="profile" class="input">
+          <option value="scalp">Scalp (1m/5m/15m)</option>
+          <option value="intraday" selected>Intraday (15m/1h/4h)</option>
+          <option value="swing">Swing (1h/4h/1d)</option>
+        </select>
+      </div>
+      <div>
+        <label class="text-xs text-muted">Min confidence (0-100)</label>
+        <input name="minConfidence" type="number" min="40" max="95" class="input" />
+      </div>
+      <div>
+        <label class="text-xs text-muted">Min Risk/Reward</label>
+        <input name="minRR" type="number" min="1" max="10" step="0.1" class="input" />
+      </div>
+      <div>
+        <label class="text-xs text-muted">Scan interval (seconds)</label>
+        <input name="intervalSec" type="number" min="20" max="3600" class="input" />
+      </div>
+      <div>
+        <label class="text-xs text-muted">Account balance (for sizing calc)</label>
+        <input name="accountBalance" type="number" step="any" class="input" />
+      </div>
+      <div>
+        <label class="text-xs text-muted">Risk per trade %</label>
+        <input name="riskPerTradePct" type="number" min="0.1" max="100" step="0.1" class="input" />
+      </div>
+      <div class="flex items-center gap-3">
+        <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="notifyBrowser" /> Browser notifications</label>
+        <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="notifySound" /> Sound alerts</label>
+        <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="autoEngine" /> Auto-start engine on load</label>
+      </div>
+    </form>
+  </div>
+
+  <div class="card p-4 sm:p-5">
+    <h2 class="text-xl font-bold mb-2">Telegram (optional)</h2>
+    <p class="text-xs text-muted mb-3">Bot token + chat ID. Note: token is stored in your browser's localStorage. For personal use only.</p>
+    <form id="telegramForm" class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+      <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="telegramEnabled" /> Enable Telegram broadcast</label>
+      <div><label class="text-xs text-muted">Bot token</label><input name="telegramToken" type="password" class="input" placeholder="123456:ABC..." /></div>
+      <div><label class="text-xs text-muted">Chat / channel ID</label><input name="telegramChatId" class="input" placeholder="-100..." /></div>
+      <button type="button" id="telegramTestBtn" class="btn btn-secondary text-sm">Send test message</button>
+    </form>
+  </div>
+
+  <div class="card p-4 sm:p-5 flex flex-col md:flex-row gap-2 md:items-center md:justify-between">
+    <div>
+      <h2 class="text-xl font-bold">Backup &amp; reset</h2>
+      <p class="text-xs text-muted">Everything (signals, journal, settings) lives in your browser only.</p>
+    </div>
+    <div class="flex gap-2 flex-wrap">
+      <button id="exportBtn" class="btn btn-secondary text-sm">Export JSON</button>
+      <label class="btn btn-secondary text-sm cursor-pointer">
+        Import JSON
+        <input id="importInput" type="file" accept="application/json" class="hidden" />
+      </label>
+      <button id="saveSettingsBtn" class="btn btn-primary text-sm">Save Settings</button>
+      <button id="resetBtn" class="btn btn-danger text-sm">Reset All</button>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="text-xs text-muted text-center py-6 px-4">
+  ISTA AI Signal Bot &middot; Browser-only build &middot; Educational use only - not financial advice. Always do your own research and manage risk.
+</footer>
+
+<div id="toasts" aria-live="polite"></div>
+
+<script src="https://s3.tradingview.com/tv.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/api.js"></script>
+<script src="js/indicators.js"></script>
+<script src="js/smc.js"></script>
+<script src="js/market.js"></script>
+<script src="js/scorer.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/backtest.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
