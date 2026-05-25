@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8" />
+<title>Trade Journal — ISTA</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-app text-app min-h-screen">
+<div id="nav"></div>
+<main class="max-w-7xl mx-auto p-4 sm:p-6 space-y-6">
+  <h1 class="text-xl font-bold">Trade Journal</h1>
+
+  <section class="card p-4">
+    <h2 class="font-semibold mb-3">Add trade</h2>
+    <form id="addForm" class="grid grid-cols-2 md:grid-cols-7 gap-2 items-end">
+      <input name="symbol" placeholder="Symbol" required class="input" />
+      <select name="side" class="input">
+        <option>BUY</option><option>SELL</option>
+      </select>
+      <input name="entry_price" type="number" step="any" placeholder="Entry" required class="input" />
+      <input name="stop_loss" type="number" step="any" placeholder="SL" class="input" />
+      <input name="take_profit" type="number" step="any" placeholder="TP" class="input" />
+      <input name="size" type="number" step="any" placeholder="Size" class="input" />
+      <button class="btn-primary">Add</button>
+    </form>
+  </section>
+
+  <section class="card p-4">
+    <h2 class="font-semibold mb-3">Trades</h2>
+    <div id="trades" class="text-sm">Loading...</div>
+  </section>
+</main>
+
+<script src="/js/api.js"></script>
+<script src="/js/layout.js"></script>
+<script>
+const escape = window.Layout.escapeHtml;
+const fmt = (n) => (n == null || !isFinite(n) ? '–' : Math.abs(n) >= 1 ? n.toLocaleString(undefined, { maximumFractionDigits: 2 }) : n.toFixed(6));
+
+if (!window.Layout.requireLogin()) {} else {
+async function load() {
+  try {
+    const list = await window.API.listJournal();
+    document.getElementById('trades').innerHTML = list.length
+      ? `<div class="overflow-x-auto"><table class="w-full text-sm">
+          <thead><tr class="text-left text-muted text-xs uppercase">
+            <th class="py-1">Opened</th><th>Symbol</th><th>Side</th><th>Entry</th><th>Exit</th><th>SL</th><th>TP</th><th>Size</th><th>Outcome</th><th>PnL %</th><th></th>
+          </tr></thead>
+          <tbody>${list.map((t) => `<tr class="border-t border-app" data-id="${t.id}">
+            <td class="py-2">${new Date(t.opened_at).toLocaleString()}</td>
+            <td>${escape(t.symbol)}</td>
+            <td><span class="tag ${t.side === 'BUY' ? 'tag-success' : 'tag-danger'}">${t.side}</span></td>
+            <td>${fmt(parseFloat(t.entry_price))}</td>
+            <td>${t.exit_price != null ? fmt(parseFloat(t.exit_price)) : '–'}</td>
+            <td>${t.stop_loss != null ? fmt(parseFloat(t.stop_loss)) : '–'}</td>
+            <td>${t.take_profit != null ? fmt(parseFloat(t.take_profit)) : '–'}</td>
+            <td>${t.size != null ? fmt(parseFloat(t.size)) : '–'}</td>
+            <td>
+              <select data-act="outcome" class="input text-xs">
+                ${['open','win','loss','breakeven','cancelled'].map((o) => `<option ${o === t.outcome ? 'selected' : ''}>${o}</option>`).join('')}
+              </select>
+            </td>
+            <td class="${t.pnl_pct >= 0 ? 'text-green-400' : 'text-red-400'}">${t.pnl_pct != null ? (+t.pnl_pct).toFixed(2) + '%' : '–'}</td>
+            <td><button class="btn-secondary text-xs" data-act="del">x</button></td>
+          </tr>`).join('')}</tbody></table></div>`
+      : '<div class="text-muted">No trades yet.</div>';
+  } catch (e) {
+    document.getElementById('trades').innerHTML = '<div class="text-muted">' + escape(e.message) + '</div>';
+  }
+}
+
+document.getElementById('addForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const t = {
+    symbol: fd.get('symbol').toUpperCase(),
+    side: fd.get('side'),
+    entry_price: parseFloat(fd.get('entry_price')),
+    stop_loss: fd.get('stop_loss') ? parseFloat(fd.get('stop_loss')) : null,
+    take_profit: fd.get('take_profit') ? parseFloat(fd.get('take_profit')) : null,
+    size: fd.get('size') ? parseFloat(fd.get('size')) : null,
+    outcome: 'open',
+  };
+  try {
+    await window.API.addJournal(t);
+    e.target.reset();
+    load();
+  } catch (err) { alert(err.message); }
+});
+
+document.getElementById('trades').addEventListener('click', async (e) => {
+  const btn = e.target.closest('button[data-act="del"]');
+  if (!btn) return;
+  const id = btn.closest('tr').dataset.id;
+  if (!confirm('Delete this trade?')) return;
+  await window.API.deleteJournal(id);
+  load();
+});
+
+document.getElementById('trades').addEventListener('change', async (e) => {
+  const sel = e.target.closest('select[data-act="outcome"]');
+  if (!sel) return;
+  const id = sel.closest('tr').dataset.id;
+  await window.API.updateJournal(id, { outcome: sel.value });
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  window.Layout.mountNav('journal');
+  load();
+});
+}
+</script>
+</body>
+</html>
